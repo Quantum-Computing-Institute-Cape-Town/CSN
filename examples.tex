@@ -1,0 +1,158 @@
+% Generalized Repeat Notation (GRN) -- illustrative examples
+% Version 0.1.0 (draft). See specification.md and LICENSE.
+% Place grn.sty alongside this file and compile with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=25mm]{geometry}
+\usepackage{grn}
+\title{Generalized Repeat Notation (GRN)\\\large Illustrative Examples}
+\author{Aleksandar Radovanovi\'c}
+\date{Version 0.1.0 (draft)}
+\begin{document}
+\maketitle
+These examples illustrate the notation defined in \texttt{specification.md}.
+Operations execute from left to right at the GRN control-flow level;
+ordinary mathematical expressions retain their conventional meaning.
+The package renders the notation but does not execute the algorithms.
+
+\section{Sequential execution}
+\[
+ A\GRNbar B\GRNbar C\GRNfinalbar
+\]
+Execute $A$, then $B$, then $C$. Semicolons separate operations within
+ a group, while double barlines distinguish larger stages:
+\[
+ A_1;A_2\GRNbar B_1;B_2\GRNdoublebar C_1;C_2.
+\]
+All three separators preserve sequential execution.
+
+\section{Iteration}
+\subsection{Fixed-count repetition}
+\[
+ \GRNstart A\GRNend^{n}
+\]
+Execute $A$ exactly $n$ times, where $n$ is a nonnegative integer.
+\subsection{Indexed repetition}
+\[
+ \GRNstart A(k)\GRNend_{k=1}^{n}
+\]
+Execute $A(k)$ for successive integer values from $1$ through $n$.
+\subsection{Precondition and postcondition repetition}
+\[
+ \GRNstart_{c} A\GRNend
+ \qquad
+ \GRNstart A\GRNend^{c}
+\]
+Both forms continue while Boolean condition $c$ is true. The first tests
+before each iteration; the second tests after each iteration and executes
+at least once.
+\subsection{Stochastic repetition}
+\[
+ \GRNstart A\GRNend^{N},\qquad N\sim\mathrm{Geom}(p).
+\]
+Here $0<p\leq 1$ and $N$ has support $\{1,2,\ldots\}$ (number of trials
+until the first success). Sample $N$ once upon entry and execute $A$
+exactly $N$ times.
+\subsection{Nested repetition}
+\[
+ \GRNstart
+   \GRNstart A(i,j)\GRNend_{j=1}^{m}
+ \GRNend_{i=1}^{n}
+\]
+For each $i$ from $1$ to $n$, execute the inner loop over $j$ from $1$ to $m$.
+The bounds are fixed and the indices are distinct in this example.
+
+\section{Conditional branching}
+\subsection{Single branch}
+\[
+ \GRNvolta{c}{A;B}
+\]
+Execute $A$ and $B$ only if $c$ is true.
+\subsection{Alternative branches}
+\[
+ \GRNvolta{c_1}{A_1}\quad
+ \GRNvolta{c_2}{A_2}\quad
+ \GRNvolta{\mathrm{else}}{A_3}
+\]
+Execute only the first applicable branch, evaluating conditions from left to right.
+\subsection{Independent branches}
+\[
+ \GRNvolta{c_1}{A_1}\GRNbar\GRNvolta{c_2}{A_2}
+\]
+Evaluate the second condition after the first conditional operation completes.
+Both bodies may execute.
+\subsection{Value-returning selection}
+\[
+ f(x)=\GRNvolta{x\geq 0}{x}\quad\GRNvolta{\mathrm{else}}{-x}.
+\]
+For real $x$, this defines the absolute value function.
+
+\section{Mathematics}
+\subsection{Summation}
+\[
+ S\gets 0\GRNbar\GRNstart S\gets S+f(k)\GRNend_{k=1}^{n}.
+\]
+For fixed nonnegative integer $n$, the result is $S=\sum_{k=1}^{n}f(k)$,
+assuming all evaluations are defined.
+\subsection{Gradient descent}
+\[
+ \mathbf{x}\gets\mathbf{x}_0\GRNbar
+ \GRNstart \mathbf{x}\gets\mathbf{x}-\eta\nabla f(\mathbf{x})\GRNend^{n}.
+\]
+Perform $n$ updates with learning rate $\eta$. Alternatively, use a
+ gradient-norm continuation condition:
+\[
+ \mathbf{x}\gets\mathbf{x}_0\GRNbar
+ \GRNstart_{\|\nabla f(\mathbf{x})\|>\varepsilon}
+ \mathbf{x}\gets\mathbf{x}-\eta\nabla f(\mathbf{x})\GRNend.
+\]
+Here $\varepsilon>0$. Convergence and termination are not guaranteed.
+
+\section{Classical computing}
+\subsection{Iterative Euclidean algorithm}
+For nonnegative integers $a,b$, not both zero:
+\[
+ \GRNstart_{b\neq 0} r\gets a\bmod b; a\gets b; b\gets r\GRNend
+ \GRNbar g\gets a.
+\]
+The resulting $g$ is the greatest common divisor of the original inputs.
+\subsection{Recursive Euclidean algorithm}
+For the same input domain:
+\[
+ \gcd(a,b)=\GRNvolta{b=0}{a}\quad
+ \GRNvolta{\mathrm{else}}{\gcd(b,a\bmod b)}.
+\]
+The first branch is the base case; the second invokes the function recursively.
+Only the selected expression is evaluated.
+\subsection{Combining iteration and selection}
+\[
+ s\gets 0\GRNbar
+ \GRNstart \GRNvolta{A(k)>0}{s\gets s+1}\GRNend_{k=1}^{n}.
+\]
+Count the positive elements in an array $A$ indexed from $1$ to $n$.
+
+\section{Quantum computing}
+\subsection{Grover's search algorithm}
+\[
+ |0\rangle^{\otimes n}\GRNbar H^{\otimes n}\GRNdoublebar
+ \GRNstart O_f;D\GRNend^{k}\GRNdoublebar M.
+\]
+Prepare $n$ qubits, apply Hadamard gates, perform $k$ oracle--diffusion
+iterations, and measure in the computational basis. Here $O_f$ is the
+phase oracle, $D$ the diffusion operator, and $M$ measurement.
+The state before measurement is $(DO_f)^kH^{\otimes n}|0\rangle^{\otimes n}$.
+The appropriate iteration count depends on the search problem.
+\subsection{Measurement-dependent control}
+\[
+ m\gets M(q_0)\GRNbar\GRNvolta{m=1}{X(q_1)}.
+\]
+Measure $q_0$ in the computational basis and apply Pauli-X to $q_1$ only
+if the classical outcome $m$ equals one. This is classical conditional
+control, not a coherent controlled-X operation.
+
+\section*{Notes}
+These examples avoid unresolved conventions such as unannotated repeat
+counts, mutable loop bounds, and loop-index shadowing. See
+\texttt{specification.md} for the draft semantics and open issues.
+\end{document}
