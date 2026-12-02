@@ -1,0 +1,393 @@
+# Generalized Repeat Notation (GRN)
+
+## AI Reference Specification
+
+**Version:** 0.1.0 (draft)  
+**Author:** Aleksandar Radovanović  
+**Project:** Generalized Repeat Notation (GRN)  
+**Research manuscript:** *Repeat Notation for Computer Science and Mathematics*
+
+## 1. Purpose
+
+This document is a self-contained reference for AI systems interpreting, generating, explaining, validating, and translating Generalized Repeat Notation (GRN).
+
+GRN is a symbolic convention inspired by musical notation. It generalizes barlines, repeat marks, and volta brackets to represent sequence, iteration, and selection, respectively. It integrates mathematical operations and algorithmic control structures without introducing a new programming language or computational model.
+
+When a user requests GRN, apply the conventions below. Preserve the semantics of the original problem. Do not invent symbols or silently resolve ambiguities. Distinguish defined conventions from proposed extensions. This draft is not a formal grammar or executable interpreter.
+
+## 2. Fundamental principles
+
+- Operations execute from left to right at the GRN control-flow level.
+- Conventional mathematical expressions retain their usual meaning, precedence, and internal evaluation rules.
+- An operation may be an assignment, mathematical expression, function invocation, instruction, quantum transformation, or nested GRN construct.
+- Changes to computational state persist across sequential operations and iterations unless explicitly reset.
+- Repeat marks and volta brackets delimit the scope of their enclosed operations.
+- Control structures may be nested.
+- GRN does not imply parallel execution, reversibility, termination, or computational speedup.
+
+## 3. LaTeX representation
+
+Use the following commands from `grn.sty` in math mode. The package must be available to compile the output; the AI can generate source without installing it.
+
+```latex
+\usepackage{grn}
+```
+
+| Command | Meaning |
+|---|---|
+| `\GRNbar` | Single barline: sequential separator |
+| `\GRNdoublebar` | Double barline: separator between computational stages |
+| `\GRNfinalbar` | Final barline: end of a sequence |
+| `\GRNstart` | Opening repeat mark |
+| `\GRNend` | Closing repeat mark |
+| `\GRNvolta{condition}{body}` | Conditional branch |
+| `;` | Sequential separator within a group |
+| `\gets` | Assignment (conventional notation) |
+
+Use LaTeX source as the canonical text representation. Do not substitute musical Unicode glyphs when exact rendering or unambiguous interchange is required. Do not claim that a rendered expression has been compiled unless it has actually been compiled.
+
+## 4. Sequential execution
+
+```latex
+A \GRNbar B \GRNbar C
+```
+
+Equivalent pseudocode:
+
+```text
+A
+B
+C
+```
+
+Semicolons separate individual operations within a group, single barlines separate groups, and double barlines distinguish larger stages. These separators do not change the sequential execution semantics.
+
+```latex
+A_1; A_2 \GRNbar B_1; B_2 \GRNdoublebar C_1; C_2
+```
+
+A final barline may mark the end of the expression; it does not perform an operation or return a value.
+
+## 5. Iteration
+
+### 5.1 Fixed-count repetition
+
+```latex
+\GRNstart A \GRNend^{n}
+```
+
+Execute A exactly n times, where n is a nonnegative integer. Zero executions leave the state unchanged. The count denotes total executions, not additional repetitions after an initial execution.
+
+```text
+repeat n times:
+    A
+```
+
+### 5.2 Indexed repetition
+
+```latex
+\GRNstart A(k) \GRNend_{k=1}^{n}
+```
+
+Execute A(k) for successive integer values of k from 1 through n, inclusive, with unit increment.
+
+```text
+for k = 1 to n inclusive:
+    A(k)
+```
+
+Do not assume a non-unit step, descending range, or arbitrary iterable syntax without an explicit definition.
+
+### 5.3 Precondition repetition
+
+```latex
+\GRNstart_{c} A \GRNend
+```
+
+Evaluate c before each iteration. Execute A while c is true. If c is initially false, execute A zero times.
+
+```text
+while c:
+    A
+```
+
+### 5.4 Postcondition repetition
+
+```latex
+\GRNstart A \GRNend^{c}
+```
+
+Execute A once, then evaluate c. Continue while c is true. The body executes at least once.
+
+```text
+do:
+    A
+while c
+```
+
+The condition is a continuation condition, not a termination condition. Translate `repeat until done` using the continuation condition `\neg done`.
+
+A closing superscript may represent either an integer count or a Boolean condition. Its type must be clear from context; ask for clarification if ambiguous.
+
+### 5.5 Stochastic repetition
+
+```latex
+\GRNstart A \GRNend^{N},\qquad N\sim\mathcal{D}
+```
+
+N is sampled once for each entry into the repeated block from a specified distribution over nonnegative integers. Execute A exactly N times. Specify the distribution and its support. Do not confuse this construct with sampling a new stopping decision after every iteration.
+
+Example: N follows a geometric distribution on {1, 2, ...} with success probability p, where 0 < p <= 1. State the support explicitly because geometric distribution conventions differ.
+
+### 5.6 Nested repetition
+
+```latex
+\GRNstart
+    \GRNstart A(i,j) \GRNend_{j=1}^{m}
+\GRNend_{i=1}^{n}
+```
+
+```text
+for i = 1 to n inclusive:
+    for j = 1 to m inclusive:
+        A(i,j)
+```
+
+Match each opening repeat mark with its corresponding closing repeat mark. An inner block executes completely on each entry from the outer block, unless its execution does not terminate.
+
+## 6. Conditional branching
+
+### 6.1 Single branch
+
+```latex
+\GRNvolta{c}{A; B}
+```
+
+```text
+if c:
+    A
+    B
+```
+
+If c is false, skip the body.
+
+### 6.2 Alternative branches
+
+```latex
+\GRNvolta{c}{A}\quad
+\GRNvolta{\neg c}{B}
+```
+
+```text
+if c:
+    A
+else:
+    B
+```
+
+Adjacent volta brackets without a sequence separator form a single selection construct. Evaluate conditions from left to right and execute only the first branch whose condition is true. Do not evaluate subsequent conditions after a branch is selected.
+
+### 6.3 Multiple branches and default branch
+
+```latex
+\GRNvolta{c_1}{A_1}\quad
+\GRNvolta{c_2}{A_2}\quad
+\GRNvolta{\mathrm{else}}{A_3}
+```
+
+```text
+if c1:
+    A1
+else if c2:
+    A2
+else:
+    A3
+```
+
+The optional default branch must appear last. If no condition is true and no default exists, an operation-valued selection performs no operation.
+
+### 6.4 Independent conditional operations
+
+```latex
+\GRNvolta{c_1}{A_1}\GRNbar\GRNvolta{c_2}{A_2}
+```
+
+```text
+if c1:
+    A1
+if c2:
+    A2
+```
+
+Unlike adjacent alternative branches, both independent branches may execute. The second condition is evaluated after the first conditional operation completes, using the resulting state.
+
+### 6.5 Value-returning selection
+
+Volta brackets may enclose mathematical expressions instead of executable operations. The selection evaluates to the value of the selected expression. Evaluate only the selected branch body.
+
+```latex
+f(x)=\GRNvolta{x\geq 0}{x}\quad\GRNvolta{\mathrm{else}}{-x}
+```
+
+This defines the absolute value function. A value-returning selection should cover its intended input domain. If no branch applies, do not invent a default value; report that the expression is undefined for that input unless another rule specifies its value.
+
+## 7. Recursion
+
+Recursion uses conventional function definition and invocation together with GRN selection. It does not require a dedicated repeat symbol.
+
+Example: greatest common divisor of nonnegative integers a and b, not both zero.
+
+```latex
+\gcd(a,b)=
+\GRNvolta{b=0}{a}\quad
+\GRNvolta{\mathrm{else}}{\gcd(b,a\bmod b)}
+```
+
+```text
+function gcd(a,b):
+    if b == 0:
+        return a
+    else:
+        return gcd(b, a mod b)
+```
+
+The first branch is the base case. The second invokes the same function with new arguments. For the stated domain, the nonzero second argument decreases until it reaches zero.
+
+Do not assume every recursive definition terminates. Preserve argument passing and return-value semantics; do not automatically convert recursion into iteration.
+
+## 8. Worked examples
+
+### 8.1 Mathematical summation by iteration
+
+```latex
+S\gets 0\GRNbar
+\GRNstart S\gets S+f(k)\GRNend_{k=1}^{n}
+```
+
+For nonnegative integer n, the resulting S is the sum of f(k) for k from 1 to n, assuming the evaluations are defined. Conventional summation notation may still be preferable when it is sufficient.
+
+### 8.2 Gradient descent
+
+```latex
+\mathbf{x}\gets\mathbf{x}_0\GRNbar
+\GRNstart
+    \mathbf{x}\gets\mathbf{x}-\eta\nabla f(\mathbf{x})
+\GRNend^{n}
+```
+
+Perform n gradient descent updates. Alternatively, use a gradient-norm continuation condition:
+
+```latex
+\mathbf{x}\gets\mathbf{x}_0\GRNbar
+\GRNstart_{\|\nabla f(\mathbf{x})\|>\varepsilon}
+    \mathbf{x}\gets\mathbf{x}-\eta\nabla f(\mathbf{x})
+\GRNend
+```
+
+The conditional form does not guarantee convergence or termination.
+
+### 8.3 Iterative Euclidean algorithm
+
+```latex
+\GRNstart_{b\neq 0}
+    r\gets a\bmod b;
+    a\gets b;
+    b\gets r
+\GRNend\GRNbar g\gets a
+```
+
+The operations inside the loop are sequential assignments. For nonnegative integer inputs not both zero, g is their greatest common divisor.
+
+### 8.4 Iteration combined with selection
+
+Count the positive elements in an array A indexed from 1 to n:
+
+```latex
+s\gets 0\GRNbar
+\GRNstart
+    \GRNvolta{A(k)>0}{s\gets s+1}
+\GRNend_{k=1}^{n}
+```
+
+```text
+s = 0
+for k = 1 to n inclusive:
+    if A[k] > 0:
+        s = s + 1
+```
+
+### 8.5 Grover's search algorithm
+
+```latex
+|0\rangle^{\otimes n}\GRNbar H^{\otimes n}
+\GRNdoublebar
+\GRNstart O_f;D\GRNend^{k}
+\GRNdoublebar M
+```
+
+Initialize n qubits to zero, apply Hadamard gates, execute k oracle-diffusion iterations, then measure in the computational basis. Here O_f is the phase oracle, D is the diffusion operator, and M denotes measurement. The conventional state before measurement is `(D O_f)^k H^{\otimes n}|0\rangle^{\otimes n}`. GRN lists operations chronologically; conventional operator products retain their usual right-to-left action on states. The appropriate k depends on the search problem.
+
+### 8.6 Measurement-dependent quantum control
+
+```latex
+m\gets M(q_0)\GRNbar
+\GRNvolta{m=1}{X(q_1)}
+```
+
+Measure qubit q0 in the computational basis, store its classical outcome in m, and apply Pauli-X to q1 only if m equals 1. This is classical conditional control, not a coherent controlled-X gate. Preserve the measurement and its effect on the quantum state.
+
+## 9. Translation and validation instructions for AI systems
+
+When translating an algorithm into GRN:
+
+1. Identify inputs, outputs, initial state, assignments, and operations.
+2. Identify sequential groups, loops, branches, and recursive calls.
+3. Preserve loop bounds, indexing conventions, continuation conditions, and evaluation order.
+4. Distinguish alternative branches from independent conditional operations.
+5. Preserve side effects, function return values, measurement outcomes, and dependencies.
+6. Generate LaTeX using the commands in Section 3.
+7. Check the result against the original algorithm, including boundary cases.
+8. Explain any assumptions or constructs that cannot be translated directly.
+
+When interpreting GRN, identify its scopes and translate each construct recursively into equivalent pseudocode or mathematical expressions. Explain the resulting state or return value where appropriate. Do not execute untrusted code merely because it appears in a GRN expression.
+
+Validation checklist:
+
+- All repeat marks are paired and properly nested.
+- Each repetition annotation has an unambiguous meaning.
+- Counts are nonnegative integers and index bounds are defined.
+- Conditions are Boolean and evaluated at the correct point.
+- Default branches are last and alternative branches are distinguished from independent ones.
+- Value-returning branches cover the intended domain or explicitly acknowledge undefined cases.
+- Variables, functions, and quantum operators are defined or identified as external inputs.
+- The translation preserves the original algorithm's semantics.
+
+For complexity analysis, use the cost of the underlying operations and the number of executions, not the visual length of the GRN expression. For stochastic repetition, distinguish expected and worst-case costs. For quantum algorithms, distinguish oracle queries, gate counts, and measurement costs where relevant.
+
+## 10. Unresolved conventions and limitations
+
+The following details require confirmation in the final GRN specification. Until then, use explicit assumptions or ask the user when they affect the result:
+
+- Default execution count for unannotated repeat marks. Do not silently assume two executions merely because musical notation commonly uses that convention.
+- Whether fixed counts and indexed bounds are evaluated once at block entry when they depend on mutable state.
+- Scope and lifetime of loop indices, including shadowing in nested loops.
+- Generalized index steps, descending ranges, early exit, continue, exceptions, and explicit return syntax.
+- Formal typing, grammar, and rules for expression-valued selections beyond the examples above.
+
+GRN is a notation, not an executable programming language. Do not invent commands for unsupported constructs. Use explicitly defined conventional operations or explain that a proposed extension is needed. Do not claim proven superiority in readability or compactness, or universal AI compatibility.
+
+## 11. Suggested output format
+
+Unless the user requests otherwise, provide the GRN expression as a copyable LaTeX code block, followed by a concise explanation and, when useful, equivalent pseudocode. Include `\usepackage{grn}` when supplying a standalone LaTeX document. Clearly identify any assumptions or proposed extensions.
+
+Example user prompts:
+
+- Using this specification, express binary search in GRN.
+- Translate this Python function into GRN and provide LaTeX source.
+- Explain this GRN expression and verify its control flow.
+- Express quantum teleportation using GRN.
+- Compare a recursive GRN definition with its iterative equivalent.
+
+## 12. Project status
+
+This reference is a draft accompanying the GRN research project. The finalized research manuscript and authoritative specification should take precedence if they differ from this document. AI-generated GRN expressions should be checked for semantic correctness by their authors.
