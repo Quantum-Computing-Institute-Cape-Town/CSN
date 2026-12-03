@@ -1,22 +1,22 @@
-# Generalized Repeat Notation (GRN)
+# Computational Stave Notation (CSN)
 
 **A symbolic notation for computer science and mathematics inspired by musical notation.**
 
 ## Overview
 
-Generalized Repeat Notation (GRN) is a symbolic convention for expressing mathematical operations and algorithmic control structures within a common notational framework.
+Computational Stave Notation (CSN) is a symbolic convention for expressing mathematical operations and algorithmic control structures within a common notational framework.
 
-Inspired by musical scores, GRN generalizes three types of musical symbols to represent the three fundamental control structures of structured programming:
+Inspired by musical scores, CSN generalizes three types of musical symbols to represent the three fundamental control structures of structured programming:
 
-| Musical symbol | GRN interpretation | Control structure |
+| Musical symbol | CSN interpretation | Control structure |
 |---|---|---|
 | Barlines | Sequential execution | Sequence |
 | Repeat marks | Repeated execution | Iteration |
 | Volta brackets | Conditional execution | Selection |
 
-GRN preserves the conventional meaning of mathematical symbols and operators while introducing a compact way of representing computational processes. Operations are written in their order of execution, from left to right.
+CSN preserves the conventional meaning of mathematical symbols and operators while introducing a compact way of representing computational processes. Operations are written in their order of execution, from left to right.
 
-The objective of GRN is not to introduce a new programming language, computational model, or algebraic formalism, but rather to provide a unified symbolic convention for mathematical and algorithmic expressions.
+The objective of CSN is not to introduce a new programming language, computational model, or algebraic formalism, but rather to provide a unified symbolic convention for mathematical and algorithmic expressions.
 
 ## Features
 
@@ -42,32 +42,32 @@ The objective of GRN is not to introduce a new programming language, computation
 
 ## LaTeX Support
 
-The `grn.sty` package provides LaTeX commands for rendering GRN symbols using standard LaTeX facilities.
+The `csn.sty` package provides LaTeX commands for rendering CSN symbols using standard LaTeX facilities.
 
 ### Installation
 
-Download `grn.sty` and place it in the directory containing your LaTeX document. Include the package in the document preamble:
+Download `csn.sty` and place it in the directory containing your LaTeX document. Include the package in the document preamble:
 
 ```latex
-\usepackage{grn}
+\usepackage{csn}
 ```
 
 ### Basic Commands
 
 | LaTeX command | Description |
 |---|---|
-| `\GRNbar` | Single barline |
-| `\GRNdoublebar` | Double barline |
-| `\GRNfinalbar` | Final barline |
-| `\GRNstart` | Opening repeat mark |
-| `\GRNend` | Closing repeat mark |
-| `\GRNvolta{condition}{expression}` | Conditional branch |
+| `\CSNbar` | Single barline |
+| `\CSNdoublebar` | Double barline |
+| `\CSNfinalbar` | Final barline |
+| `\CSNstart` | Opening repeat mark |
+| `\CSNend` | Closing repeat mark |
+| `\CSNvolta{condition}{expression}` | Conditional branch |
 
 ### Sequential Execution
 
 ```latex
 \[
-    A \GRNbar B \GRNbar C
+    A \CSNbar B \CSNbar C
 \]
 ```
 
@@ -77,7 +77,7 @@ Operations A, B, and C are executed sequentially.
 
 ```latex
 \[
-    \GRNstart A \GRNend^{n}
+    \CSNstart A \CSNend^{n}
 \]
 ```
 
@@ -87,7 +87,7 @@ Operation A is executed n times.
 
 ```latex
 \[
-    \GRNstart A(k) \GRNend_{k=1}^{n}
+    \CSNstart A(k) \CSNend_{k=1}^{n}
 \]
 ```
 
@@ -97,7 +97,7 @@ Operation A(k) is executed for successive values of k from 1 to n.
 
 ```latex
 \[
-    \GRNstart_{c} A \GRNend
+    \CSNstart_{c} A \CSNend
 \]
 ```
 
@@ -107,9 +107,9 @@ Operation A is repeatedly executed while condition c remains true. The condition
 
 ```latex
 \[
-    \GRNvolta{c}{A}
+    \CSNvolta{c}{A}
     \quad
-    \GRNvolta{\neg c}{B}
+    \CSNvolta{\neg c}{B}
 \]
 ```
 
@@ -117,14 +117,14 @@ Operation A is executed if condition c is true; otherwise, operation B is execut
 
 ### Recursive Functions
 
-The recursive definition of the greatest common divisor using GRN:
+The recursive definition of the greatest common divisor using CSN:
 
 ```latex
 \[
     \gcd(a,b) =
-    \GRNvolta{b=0}{a}
+    \CSNvolta{b=0}{a}
     \quad
-    \GRNvolta{b\neq 0}{\gcd(b,a \bmod b)}
+    \CSNvolta{b\neq 0}{\gcd(b,a \bmod b)}
 \]
 ```
 
@@ -137,10 +137,10 @@ Grover's search algorithm can be represented as:
 ```latex
 \[
     |0\rangle^{\otimes n}
-    \GRNbar H^{\otimes n}
-    \GRNdoublebar
-    \GRNstart O_f; D \GRNend^{k}
-    \GRNdoublebar M
+    \CSNbar H^{\otimes n}
+    \CSNdoublebar
+    \CSNstart O_f; D \CSNend^{k}
+    \CSNdoublebar M
 \]
 ```
 
@@ -148,31 +148,31 @@ The expression represents quantum state preparation, k amplitude amplification i
 
 ## AI-Assisted Use
 
-GRN is designed to support both human authors and AI-assisted scientific communication.
+CSN is designed to support both human authors and AI-assisted scientific communication.
 
-The planned `GRN-AI.md` reference specification provides structured instructions for large language models to interpret, generate, explain, and translate GRN expressions.
+The planned `CSN-AI.md` reference specification provides structured instructions for large language models to interpret, generate, explain, and translate CSN expressions.
 
-To use GRN with an AI assistant once the specification is available, upload `GRN-AI.md` or provide its contents as contextual instructions.
+To use CSN with an AI assistant once the specification is available, upload `CSN-AI.md` or provide its contents as contextual instructions.
 
 Example prompts:
 
-- "Express the Euclidean algorithm using Generalized Repeat Notation."
-- "Convert this Python function into GRN and provide the corresponding LaTeX source."
-- "Translate this GRN expression into pseudocode."
-- "Express quantum teleportation using GRN."
-- "Verify the syntax and semantics of this GRN expression."
-- "Explain the computational complexity of this GRN algorithm."
+- "Express the Euclidean algorithm using Computational Stave Notation."
+- "Convert this Python function into CSN and provide the corresponding LaTeX source."
+- "Translate this CSN expression into pseudocode."
+- "Express quantum teleportation using CSN."
+- "Verify the syntax and semantics of this CSN expression."
+- "Explain the computational complexity of this CSN algorithm."
 
 No specialized AI model training is required, although the accuracy of interpretation may vary between AI systems.
 
 ## Planned Repository Structure
 
 ```text
-GRN/
+CSN/
 ├── README.md
 ├── LICENSE
-├── grn.sty
-├── GRN-AI.md
+├── csn.sty
+├── CSN-AI.md
 ├── specification.md
 ├── examples.tex
 └── examples.pdf
@@ -182,31 +182,31 @@ GRN/
 |---|---|
 | `README.md` | Project overview and introduction |
 | `LICENSE` | Project license |
-| `grn.sty` | LaTeX implementation |
-| `GRN-AI.md` | Reference specification for AI systems |
-| `specification.md` | GRN syntax and semantics |
+| `csn.sty` | LaTeX implementation |
+| `CSN-AI.md` | Reference specification for AI systems |
+| `specification.md` | CSN syntax and semantics |
 | `examples.tex` | LaTeX source of illustrative examples |
 | `examples.pdf` | Rendered illustrative examples |
 
 ## Research Publication
 
-GRN is introduced and discussed in the research manuscript:
+CSN is introduced and discussed in the research manuscript:
 
 **Aleksandar Radovanović.**  
-*Repeat Notation for Computer Science and Mathematics.*
+*Computational Stave Notation for Computer Science and Mathematics.*
 
 Publication details and DOI will be added when available.
 
 ## Project Status
 
-GRN is currently under development. The notation, LaTeX implementation, and supporting specifications may evolve as the project progresses.
+CSN is currently under development. The notation, LaTeX implementation, and supporting specifications may evolve as the project progresses.
 
 ## Future Development
 
 - Formal grammar and semantic specification.
 - Automated parsing and syntax validation.
-- Translation between GRN and programming languages.
-- Interactive GRN editors and visualization tools.
+- Translation between CSN and programming languages.
+- Interactive CSN editors and visualization tools.
 - Integration with mathematical and scientific software.
 - Evaluation of AI-assisted interpretation and generation.
 - Comparative studies of notational compactness and readability.
