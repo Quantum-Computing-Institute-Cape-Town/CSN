@@ -88,14 +88,46 @@ repeat n times:
 \CSNstart A(k) \CSNend_{k=1}^{n}
 ```
 
-Execute A(k) for successive integer values of k from 1 through n, inclusive, with unit increment.
+Execute A(k) for successive integer values of k from 1 through n, inclusive, with a default step size of one.
 
 ```text
 for k = 1 to n inclusive:
     A(k)
 ```
 
-Non-unit steps, descending ranges and arbitrary iterable syntax require an explicit definition.
+An explicit step size may be specified in the subscript:
+
+```latex
+\CSNstart A(k) \CSNend_{k=1,\Delta k=2}^{n}
+```
+
+In this example, k is incremented by two after each iteration. More generally:
+
+```latex
+\CSNstart A(k) \CSNend_{k=a,\Delta k=d}^{b}
+```
+
+The initial value a and final bound b are integers, and the step size d must be a nonzero integer. Initialize k to a. For a positive step, execute the body while k <= b; for a negative step, execute the body while k >= b. After each completed iteration, increment k by d.
+
+```text
+k = a
+while (d > 0 and k <= b) or (d < 0 and k >= b):
+    A(k)
+    k = k + d
+```
+
+The final bound is inclusive but need not be reached exactly. If the initial value is already outside the range in the direction of iteration, the body is not executed. For example:
+
+| Initial value | Final bound | Step size | Index sequence |
+|---|---|---|---|
+| 1 | 5 | 1 (default) | 1, 2, 3, 4, 5 |
+| 1 | 7 | 2 | 1, 3, 5, 7 |
+| 1 | 6 | 2 | 1, 3, 5 |
+| 5 | 1 | -1 | 5, 4, 3, 2, 1 |
+| 10 | 0 | -3 | 10, 7, 4, 1 |
+| 5 | 1 | 1 (default) | No iterations |
+
+These rules describe fixed integer bounds and step sizes. Evaluation of annotations that depend on mutable state remains unresolved (see Section 10). Arbitrary iterable syntax requires an explicit definition.
 
 ### 5.3 Precondition repetition
 
@@ -343,7 +375,7 @@ A well-formed expression must satisfy the following requirements:
 
 - Opening and closing repeat marks must be matched and properly nested.
 - Repetition annotations must identify an unambiguous repetition mode.
-- Fixed counts must be nonnegative integers; indexed bounds must be defined.
+- Fixed counts must be nonnegative integers; indexed bounds must be defined integers and explicit step sizes must be nonzero integers.
 - Continuation and branch conditions must be Boolean.
 - Alternative branches must be distinguished from independent conditional operations by the presence or absence of sequence separators.
 - A default branch, if present, must occur last in its selection construct.
@@ -359,9 +391,9 @@ The following conventions remain unresolved in version 0.1.0:
 | Topic | Status |
 |---|---|
 | Unannotated repeat marks | Default execution count not yet specified. |
-| Mutable counts and bounds | Whether these are evaluated once at entry remains to be confirmed. |
+| Mutable counts, bounds and step sizes | Whether these are evaluated once at entry remains to be confirmed. |
 | Loop indices | Scope, lifetime and shadowing remain to be specified. |
-| Extended indexing | Non-unit steps, descending ranges and arbitrary iterables are not yet standardized. |
+| Extended indexing | Arbitrary iterables are not yet standardized. |
 | Additional control flow | Early exit, continue, exceptions and explicit return syntax are not standardized. |
 | Expression semantics | Full typing, precedence and embedding rules for value-returning selections remain to be formalized. |
 | Formal grammar | A complete machine-processable grammar is future work. |

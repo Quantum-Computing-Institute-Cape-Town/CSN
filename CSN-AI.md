@@ -5,7 +5,7 @@
 **Version:** 0.1.0 (draft)  
 **Author:** Aleksandar Radovanović  
 **Project:** Computational Stave Notation (CSN)  
-**Research manuscript:** *Computational Stave Notation for Computer Science and Mathematics*
+**Research manuscript:** *Computational Stave Notation*
 
 ## 1. Purpose
 
@@ -89,14 +89,46 @@ repeat n times:
 \CSNstart A(k) \CSNend_{k=1}^{n}
 ```
 
-Execute A(k) for successive integer values of k from 1 through n, inclusive, with unit increment.
+Execute A(k) for successive integer values of k from 1 through n, inclusive, with a default step size of one.
 
 ```text
 for k = 1 to n inclusive:
     A(k)
 ```
 
-Do not assume a non-unit step, descending range, or arbitrary iterable syntax without an explicit definition.
+An explicit step size may be specified in the subscript:
+
+```latex
+\CSNstart A(k) \CSNend_{k=1,\Delta k=2}^{n}
+```
+
+In this example, k is incremented by two after each iteration. More generally:
+
+```latex
+\CSNstart A(k) \CSNend_{k=a,\Delta k=d}^{b}
+```
+
+The initial value a and final bound b are integers, and the step size d must be a nonzero integer. Initialize k to a. For a positive step, execute the body while k <= b; for a negative step, execute the body while k >= b. After each completed iteration, increment k by d.
+
+```text
+k = a
+while (d > 0 and k <= b) or (d < 0 and k >= b):
+    A(k)
+    k = k + d
+```
+
+The final bound is inclusive but need not be reached exactly. If the initial value is already outside the range in the direction of iteration, the body is not executed. For example:
+
+| Initial value | Final bound | Step size | Index sequence |
+|---|---|---|---|
+| 1 | 5 | 1 (default) | 1, 2, 3, 4, 5 |
+| 1 | 7 | 2 | 1, 3, 5, 7 |
+| 1 | 6 | 2 | 1, 3, 5 |
+| 5 | 1 | -1 | 5, 4, 3, 2, 1 |
+| 10 | 0 | -3 | 10, 7, 4, 1 |
+| 5 | 1 | 1 (default) | No iterations |
+
+These rules describe fixed integer bounds and step sizes. Evaluation of annotations that depend on mutable state remains unresolved (see Section 10). Arbitrary iterable syntax requires an explicit definition.
 
 ### 5.3 Precondition repetition
 
@@ -342,7 +374,7 @@ When translating an algorithm into CSN:
 
 1. Identify inputs, outputs, initial state, assignments, and operations.
 2. Identify sequential groups, loops, branches, and recursive calls.
-3. Preserve loop bounds, indexing conventions, continuation conditions, and evaluation order.
+3. Preserve loop bounds, step sizes, iteration direction, indexing conventions, continuation conditions, and evaluation order.
 4. Distinguish alternative branches from independent conditional operations.
 5. Preserve side effects, function return values, measurement outcomes, and dependencies.
 6. Generate LaTeX using the commands in Section 3.
@@ -355,7 +387,7 @@ Validation checklist:
 
 - All repeat marks are paired and properly nested.
 - Each repetition annotation has an unambiguous meaning.
-- Counts are nonnegative integers and index bounds are defined.
+- Counts are nonnegative integers, indexed bounds are defined integers, and explicit step sizes are nonzero integers. Check iteration direction, inclusive bounds, and empty ranges.
 - Conditions are Boolean and evaluated at the correct point.
 - Default branches are last and alternative branches are distinguished from independent ones.
 - Value-returning branches cover the intended domain or explicitly acknowledge undefined cases.
@@ -369,9 +401,9 @@ For complexity analysis, use the cost of the underlying operations and the numbe
 The following details require confirmation in the final CSN specification. Until then, use explicit assumptions or ask the user when they affect the result:
 
 - Default execution count for unannotated repeat marks. Do not silently assume two executions merely because musical notation commonly uses that convention.
-- Whether fixed counts and indexed bounds are evaluated once at block entry when they depend on mutable state.
+- Whether fixed counts, indexed bounds, and step sizes are evaluated once at block entry when they depend on mutable state.
 - Scope and lifetime of loop indices, including shadowing in nested loops.
-- Generalized index steps, descending ranges, early exit, continue, exceptions, and explicit return syntax.
+- Arbitrary iterables, early exit, continue, exceptions, and explicit return syntax.
 - Formal typing, grammar, and rules for expression-valued selections beyond the examples above.
 
 CSN is a notation, not an executable programming language. Do not invent commands for unsupported constructs. Use explicitly defined conventional operations or explain that a proposed extension is needed. Do not claim proven superiority in readability or compactness, or universal AI compatibility.
