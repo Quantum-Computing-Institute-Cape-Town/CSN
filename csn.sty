@@ -1,0 +1,114 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{csn}[2026/12/01 Generalized Repeat Notation]
+
+\RequirePackage{amsmath}
+
+% Symbol dimensions
+\newcommand{\CSNheight}{2.2ex}
+\newcommand{\CSNdepth}{-0.6ex}
+\newcommand{\CSNthick}{1.2pt}
+\newcommand{\CSNthin}{0.4pt}
+\newcommand{\CSNspace}{1.2pt}
+\newcommand{\CSNinnerspace}{2pt}
+\newcommand{\CSNindexspace}{1.5pt}
+
+% Thick vertical line
+\newcommand{\CSNthickline}{%
+    \rule[\CSNdepth]{\CSNthick}{\CSNheight}}
+
+% Thin vertical line
+\newcommand{\CSNthinline}{%
+    \rule[\CSNdepth]{\CSNthin}{\CSNheight}}
+
+% Repeat dots
+\newcommand{\CSNdots}{%
+    \vcenter{\hbox{%
+        \offinterlineskip
+        \vbox{%
+            \hbox{\rule{0.8pt}{0.8pt}}
+            \kern0.7ex
+            \hbox{\rule{0.8pt}{0.8pt}}
+        }%
+    }}}
+
+% Beginning of repetition
+\newcommand{\CSNstart}{%
+    \mathopen{%
+        \CSNthickline
+        \kern\CSNspace
+        \CSNthinline
+        \kern\CSNspace
+        \CSNdots
+        \kern\CSNinnerspace
+    }}
+
+% End of repetition
+\newcommand{\CSNend}{%
+    \mathclose{%
+        \kern\CSNinnerspace
+        \CSNdots
+        \kern\CSNspace
+        \CSNthinline
+        \kern\CSNspace
+        \CSNthickline
+        \kern\CSNindexspace
+    }}
+% Single barline
+\newcommand{\CSNbar}{%
+    \mathrel{\CSNthinline}}
+
+% Double barline
+\newcommand{\CSNdoublebar}{%
+    \mathrel{%
+        \CSNthinline
+        \kern\CSNspace
+        \CSNthinline
+    }}
+
+% Final barline
+\newcommand{\CSNfinalbar}{%
+    \mathclose{%
+        \CSNthinline
+        \kern\CSNspace
+        \CSNthickline
+    }}
+
+% Volta bracket dimensions
+\newcommand{\CSNvoltathick}{0.4pt}
+\newcommand{\CSNvoltaheight}{1.2ex}
+\newcommand{\CSNvoltapadding}{0.4em}
+
+% Volta bracket: #1 = condition, #2 = operations
+\newsavebox{\CSNvoltabox}
+
+\newcommand{\CSNvolta}[2]{%
+    \mathord{%
+        \begingroup
+        \sbox{\CSNvoltabox}{%
+            \begin{tabular}{@{}l@{}}
+                \kern\CSNvoltapadding
+                $\scriptstyle #1$
+                \kern\CSNvoltapadding\\
+                \kern\CSNvoltapadding
+                $\displaystyle #2$
+                \kern\CSNvoltapadding
+            \end{tabular}%
+        }%
+        \vbox{%
+            \offinterlineskip
+            \hbox{%
+                \rule{\wd\CSNvoltabox}{\CSNvoltathick}%
+            }%
+            \hbox to \wd\CSNvoltabox{%
+                \rule[-\CSNvoltaheight]
+                    {\CSNvoltathick}{\CSNvoltaheight}%
+                \hfill
+                \rule[-\CSNvoltaheight]
+                    {\CSNvoltathick}{\CSNvoltaheight}%
+            }%
+            \hbox{\usebox{\CSNvoltabox}}%
+        }%
+        \endgroup
+    }%
+}
+\endinput
