@@ -21,7 +21,7 @@ The objective of CSN is not to introduce a new programming language, computation
 ## Features
 
 - Sequential execution of mathematical and computational operations.
-- Fixed-count and indexed repetition.
+- Fixed-count and indexed repetition with configurable step sizes for indexed loops.
 - Precondition and postcondition loops.
 - Conditional branching and multiple alternative execution paths.
 - Nested control structures.
@@ -91,7 +91,15 @@ Operation A is executed n times.
 \]
 ```
 
-Operation A(k) is executed for successive values of k from 1 to n.
+Operation A(k) is executed for successive integer values of k from 1 to n, inclusive, with a default step size of one. An explicit step size may be specified in the subscript:
+
+```latex
+\[
+    \CSNstart A(k) \CSNend_{k=1,\Delta k=2}^{n}
+\]
+```
+
+The index is incremented by two after each iteration. Negative step sizes support descending iterations. The step size must be a nonzero integer. Iteration stops when the index exceeds the final bound for a positive step or falls below it for a negative step.
 
 ### Conditional Repetition
 
@@ -150,9 +158,9 @@ The expression represents quantum state preparation, k amplitude amplification i
 
 CSN is designed to support both human authors and AI-assisted scientific communication.
 
-The planned `CSN-AI.md` reference specification provides structured instructions for large language models to interpret, generate, explain, and translate CSN expressions.
+The `CSN-AI.md` reference specification provides structured instructions for large language models to interpret, generate, explain, and translate CSN expressions.
 
-To use CSN with an AI assistant once the specification is available, upload `CSN-AI.md` or provide its contents as contextual instructions.
+To use CSN with an AI assistant, upload `CSN-AI.md` or provide its contents as contextual instructions.
 
 Example prompts:
 
@@ -165,7 +173,7 @@ Example prompts:
 
 No specialized AI model training is required, although the accuracy of interpretation may vary between AI systems.
 
-## Planned Repository Structure
+## Repository Structure
 
 ```text
 CSN/
@@ -193,7 +201,7 @@ CSN/
 CSN is introduced and discussed in the research manuscript:
 
 **Aleksandar Radovanović.**  
-*Computational Stave Notation for Computer Science and Mathematics.*
+*Computational Stave Notation.*
 
 Publication details and DOI will be added when available.
 
