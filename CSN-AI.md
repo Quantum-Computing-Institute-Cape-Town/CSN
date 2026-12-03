@@ -1,46 +1,46 @@
-# Generalized Repeat Notation (GRN)
+# Computational Stave Notation (CSN)
 
 ## AI Reference Specification
 
 **Version:** 0.1.0 (draft)  
 **Author:** Aleksandar Radovanović  
-**Project:** Generalized Repeat Notation (GRN)  
-**Research manuscript:** *Repeat Notation for Computer Science and Mathematics*
+**Project:** Computational Stave Notation (CSN)  
+**Research manuscript:** *Computational Stave Notation for Computer Science and Mathematics*
 
 ## 1. Purpose
 
-This document is a self-contained reference for AI systems interpreting, generating, explaining, validating, and translating Generalized Repeat Notation (GRN).
+This document is a self-contained reference for AI systems interpreting, generating, explaining, validating, and translating Computational Stave Notation (CSN).
 
-GRN is a symbolic convention inspired by musical notation. It generalizes barlines, repeat marks, and volta brackets to represent sequence, iteration, and selection, respectively. It integrates mathematical operations and algorithmic control structures without introducing a new programming language or computational model.
+CSN is a symbolic convention inspired by musical notation. It generalizes barlines, repeat marks, and volta brackets to represent sequence, iteration, and selection, respectively. It integrates mathematical operations and algorithmic control structures without introducing a new programming language or computational model.
 
-When a user requests GRN, apply the conventions below. Preserve the semantics of the original problem. Do not invent symbols or silently resolve ambiguities. Distinguish defined conventions from proposed extensions. This draft is not a formal grammar or executable interpreter.
+When a user requests CSN, apply the conventions below. Preserve the semantics of the original problem. Do not invent symbols or silently resolve ambiguities. Distinguish defined conventions from proposed extensions. This draft is not a formal grammar or executable interpreter.
 
 ## 2. Fundamental principles
 
-- Operations execute from left to right at the GRN control-flow level.
+- Operations execute from left to right at the CSN control-flow level.
 - Conventional mathematical expressions retain their usual meaning, precedence, and internal evaluation rules.
-- An operation may be an assignment, mathematical expression, function invocation, instruction, quantum transformation, or nested GRN construct.
+- An operation may be an assignment, mathematical expression, function invocation, instruction, quantum transformation, or nested CSN construct.
 - Changes to computational state persist across sequential operations and iterations unless explicitly reset.
 - Repeat marks and volta brackets delimit the scope of their enclosed operations.
 - Control structures may be nested.
-- GRN does not imply parallel execution, reversibility, termination, or computational speedup.
+- CSN does not imply parallel execution, reversibility, termination, or computational speedup.
 
 ## 3. LaTeX representation
 
-Use the following commands from `grn.sty` in math mode. The package must be available to compile the output; the AI can generate source without installing it.
+Use the following commands from `csn.sty` in math mode. The package must be available to compile the output; the AI can generate source without installing it.
 
 ```latex
-\usepackage{grn}
+\usepackage{csn}
 ```
 
 | Command | Meaning |
 |---|---|
-| `\GRNbar` | Single barline: sequential separator |
-| `\GRNdoublebar` | Double barline: separator between computational stages |
-| `\GRNfinalbar` | Final barline: end of a sequence |
-| `\GRNstart` | Opening repeat mark |
-| `\GRNend` | Closing repeat mark |
-| `\GRNvolta{condition}{body}` | Conditional branch |
+| `\CSNbar` | Single barline: sequential separator |
+| `\CSNdoublebar` | Double barline: separator between computational stages |
+| `\CSNfinalbar` | Final barline: end of a sequence |
+| `\CSNstart` | Opening repeat mark |
+| `\CSNend` | Closing repeat mark |
+| `\CSNvolta{condition}{body}` | Conditional branch |
 | `;` | Sequential separator within a group |
 | `\gets` | Assignment (conventional notation) |
 
@@ -49,7 +49,7 @@ Use LaTeX source as the canonical text representation. Do not substitute musical
 ## 4. Sequential execution
 
 ```latex
-A \GRNbar B \GRNbar C
+A \CSNbar B \CSNbar C
 ```
 
 Equivalent pseudocode:
@@ -63,7 +63,7 @@ C
 Semicolons separate individual operations within a group, single barlines separate groups, and double barlines distinguish larger stages. These separators do not change the sequential execution semantics.
 
 ```latex
-A_1; A_2 \GRNbar B_1; B_2 \GRNdoublebar C_1; C_2
+A_1; A_2 \CSNbar B_1; B_2 \CSNdoublebar C_1; C_2
 ```
 
 A final barline may mark the end of the expression; it does not perform an operation or return a value.
@@ -73,7 +73,7 @@ A final barline may mark the end of the expression; it does not perform an opera
 ### 5.1 Fixed-count repetition
 
 ```latex
-\GRNstart A \GRNend^{n}
+\CSNstart A \CSNend^{n}
 ```
 
 Execute A exactly n times, where n is a nonnegative integer. Zero executions leave the state unchanged. The count denotes total executions, not additional repetitions after an initial execution.
@@ -86,7 +86,7 @@ repeat n times:
 ### 5.2 Indexed repetition
 
 ```latex
-\GRNstart A(k) \GRNend_{k=1}^{n}
+\CSNstart A(k) \CSNend_{k=1}^{n}
 ```
 
 Execute A(k) for successive integer values of k from 1 through n, inclusive, with unit increment.
@@ -101,7 +101,7 @@ Do not assume a non-unit step, descending range, or arbitrary iterable syntax wi
 ### 5.3 Precondition repetition
 
 ```latex
-\GRNstart_{c} A \GRNend
+\CSNstart_{c} A \CSNend
 ```
 
 Evaluate c before each iteration. Execute A while c is true. If c is initially false, execute A zero times.
@@ -114,7 +114,7 @@ while c:
 ### 5.4 Postcondition repetition
 
 ```latex
-\GRNstart A \GRNend^{c}
+\CSNstart A \CSNend^{c}
 ```
 
 Execute A once, then evaluate c. Continue while c is true. The body executes at least once.
@@ -132,7 +132,7 @@ A closing superscript may represent either an integer count or a Boolean conditi
 ### 5.5 Stochastic repetition
 
 ```latex
-\GRNstart A \GRNend^{N},\qquad N\sim\mathcal{D}
+\CSNstart A \CSNend^{N},\qquad N\sim\mathcal{D}
 ```
 
 N is sampled once for each entry into the repeated block from a specified distribution over nonnegative integers. Execute A exactly N times. Specify the distribution and its support. Do not confuse this construct with sampling a new stopping decision after every iteration.
@@ -142,9 +142,9 @@ Example: N follows a geometric distribution on {1, 2, ...} with success probabil
 ### 5.6 Nested repetition
 
 ```latex
-\GRNstart
-    \GRNstart A(i,j) \GRNend_{j=1}^{m}
-\GRNend_{i=1}^{n}
+\CSNstart
+    \CSNstart A(i,j) \CSNend_{j=1}^{m}
+\CSNend_{i=1}^{n}
 ```
 
 ```text
@@ -160,7 +160,7 @@ Match each opening repeat mark with its corresponding closing repeat mark. An in
 ### 6.1 Single branch
 
 ```latex
-\GRNvolta{c}{A; B}
+\CSNvolta{c}{A; B}
 ```
 
 ```text
@@ -174,8 +174,8 @@ If c is false, skip the body.
 ### 6.2 Alternative branches
 
 ```latex
-\GRNvolta{c}{A}\quad
-\GRNvolta{\neg c}{B}
+\CSNvolta{c}{A}\quad
+\CSNvolta{\neg c}{B}
 ```
 
 ```text
@@ -190,9 +190,9 @@ Adjacent volta brackets without a sequence separator form a single selection con
 ### 6.3 Multiple branches and default branch
 
 ```latex
-\GRNvolta{c_1}{A_1}\quad
-\GRNvolta{c_2}{A_2}\quad
-\GRNvolta{\mathrm{else}}{A_3}
+\CSNvolta{c_1}{A_1}\quad
+\CSNvolta{c_2}{A_2}\quad
+\CSNvolta{\mathrm{else}}{A_3}
 ```
 
 ```text
@@ -209,7 +209,7 @@ The optional default branch must appear last. If no condition is true and no def
 ### 6.4 Independent conditional operations
 
 ```latex
-\GRNvolta{c_1}{A_1}\GRNbar\GRNvolta{c_2}{A_2}
+\CSNvolta{c_1}{A_1}\CSNbar\CSNvolta{c_2}{A_2}
 ```
 
 ```text
@@ -226,21 +226,21 @@ Unlike adjacent alternative branches, both independent branches may execute. The
 Volta brackets may enclose mathematical expressions instead of executable operations. The selection evaluates to the value of the selected expression. Evaluate only the selected branch body.
 
 ```latex
-f(x)=\GRNvolta{x\geq 0}{x}\quad\GRNvolta{\mathrm{else}}{-x}
+f(x)=\CSNvolta{x\geq 0}{x}\quad\CSNvolta{\mathrm{else}}{-x}
 ```
 
 This defines the absolute value function. A value-returning selection should cover its intended input domain. If no branch applies, do not invent a default value; report that the expression is undefined for that input unless another rule specifies its value.
 
 ## 7. Recursion
 
-Recursion uses conventional function definition and invocation together with GRN selection. It does not require a dedicated repeat symbol.
+Recursion uses conventional function definition and invocation together with CSN selection. It does not require a dedicated repeat symbol.
 
 Example: greatest common divisor of nonnegative integers a and b, not both zero.
 
 ```latex
 \gcd(a,b)=
-\GRNvolta{b=0}{a}\quad
-\GRNvolta{\mathrm{else}}{\gcd(b,a\bmod b)}
+\CSNvolta{b=0}{a}\quad
+\CSNvolta{\mathrm{else}}{\gcd(b,a\bmod b)}
 ```
 
 ```text
@@ -260,8 +260,8 @@ Do not assume every recursive definition terminates. Preserve argument passing a
 ### 8.1 Mathematical summation by iteration
 
 ```latex
-S\gets 0\GRNbar
-\GRNstart S\gets S+f(k)\GRNend_{k=1}^{n}
+S\gets 0\CSNbar
+\CSNstart S\gets S+f(k)\CSNend_{k=1}^{n}
 ```
 
 For nonnegative integer n, the resulting S is the sum of f(k) for k from 1 to n, assuming the evaluations are defined. Conventional summation notation may still be preferable when it is sufficient.
@@ -269,19 +269,19 @@ For nonnegative integer n, the resulting S is the sum of f(k) for k from 1 to n,
 ### 8.2 Gradient descent
 
 ```latex
-\mathbf{x}\gets\mathbf{x}_0\GRNbar
-\GRNstart
+\mathbf{x}\gets\mathbf{x}_0\CSNbar
+\CSNstart
     \mathbf{x}\gets\mathbf{x}-\eta\nabla f(\mathbf{x})
-\GRNend^{n}
+\CSNend^{n}
 ```
 
 Perform n gradient descent updates. Alternatively, use a gradient-norm continuation condition:
 
 ```latex
-\mathbf{x}\gets\mathbf{x}_0\GRNbar
-\GRNstart_{\|\nabla f(\mathbf{x})\|>\varepsilon}
+\mathbf{x}\gets\mathbf{x}_0\CSNbar
+\CSNstart_{\|\nabla f(\mathbf{x})\|>\varepsilon}
     \mathbf{x}\gets\mathbf{x}-\eta\nabla f(\mathbf{x})
-\GRNend
+\CSNend
 ```
 
 The conditional form does not guarantee convergence or termination.
@@ -289,11 +289,11 @@ The conditional form does not guarantee convergence or termination.
 ### 8.3 Iterative Euclidean algorithm
 
 ```latex
-\GRNstart_{b\neq 0}
+\CSNstart_{b\neq 0}
     r\gets a\bmod b;
     a\gets b;
     b\gets r
-\GRNend\GRNbar g\gets a
+\CSNend\CSNbar g\gets a
 ```
 
 The operations inside the loop are sequential assignments. For nonnegative integer inputs not both zero, g is their greatest common divisor.
@@ -303,10 +303,10 @@ The operations inside the loop are sequential assignments. For nonnegative integ
 Count the positive elements in an array A indexed from 1 to n:
 
 ```latex
-s\gets 0\GRNbar
-\GRNstart
-    \GRNvolta{A(k)>0}{s\gets s+1}
-\GRNend_{k=1}^{n}
+s\gets 0\CSNbar
+\CSNstart
+    \CSNvolta{A(k)>0}{s\gets s+1}
+\CSNend_{k=1}^{n}
 ```
 
 ```text
@@ -319,26 +319,26 @@ for k = 1 to n inclusive:
 ### 8.5 Grover's search algorithm
 
 ```latex
-|0\rangle^{\otimes n}\GRNbar H^{\otimes n}
-\GRNdoublebar
-\GRNstart O_f;D\GRNend^{k}
-\GRNdoublebar M
+|0\rangle^{\otimes n}\CSNbar H^{\otimes n}
+\CSNdoublebar
+\CSNstart O_f;D\CSNend^{k}
+\CSNdoublebar M
 ```
 
-Initialize n qubits to zero, apply Hadamard gates, execute k oracle-diffusion iterations, then measure in the computational basis. Here O_f is the phase oracle, D is the diffusion operator, and M denotes measurement. The conventional state before measurement is `(D O_f)^k H^{\otimes n}|0\rangle^{\otimes n}`. GRN lists operations chronologically; conventional operator products retain their usual right-to-left action on states. The appropriate k depends on the search problem.
+Initialize n qubits to zero, apply Hadamard gates, execute k oracle-diffusion iterations, then measure in the computational basis. Here O_f is the phase oracle, D is the diffusion operator, and M denotes measurement. The conventional state before measurement is `(D O_f)^k H^{\otimes n}|0\rangle^{\otimes n}`. CSN lists operations chronologically; conventional operator products retain their usual right-to-left action on states. The appropriate k depends on the search problem.
 
 ### 8.6 Measurement-dependent quantum control
 
 ```latex
-m\gets M(q_0)\GRNbar
-\GRNvolta{m=1}{X(q_1)}
+m\gets M(q_0)\CSNbar
+\CSNvolta{m=1}{X(q_1)}
 ```
 
 Measure qubit q0 in the computational basis, store its classical outcome in m, and apply Pauli-X to q1 only if m equals 1. This is classical conditional control, not a coherent controlled-X gate. Preserve the measurement and its effect on the quantum state.
 
 ## 9. Translation and validation instructions for AI systems
 
-When translating an algorithm into GRN:
+When translating an algorithm into CSN:
 
 1. Identify inputs, outputs, initial state, assignments, and operations.
 2. Identify sequential groups, loops, branches, and recursive calls.
@@ -349,7 +349,7 @@ When translating an algorithm into GRN:
 7. Check the result against the original algorithm, including boundary cases.
 8. Explain any assumptions or constructs that cannot be translated directly.
 
-When interpreting GRN, identify its scopes and translate each construct recursively into equivalent pseudocode or mathematical expressions. Explain the resulting state or return value where appropriate. Do not execute untrusted code merely because it appears in a GRN expression.
+When interpreting CSN, identify its scopes and translate each construct recursively into equivalent pseudocode or mathematical expressions. Explain the resulting state or return value where appropriate. Do not execute untrusted code merely because it appears in a CSN expression.
 
 Validation checklist:
 
@@ -362,11 +362,11 @@ Validation checklist:
 - Variables, functions, and quantum operators are defined or identified as external inputs.
 - The translation preserves the original algorithm's semantics.
 
-For complexity analysis, use the cost of the underlying operations and the number of executions, not the visual length of the GRN expression. For stochastic repetition, distinguish expected and worst-case costs. For quantum algorithms, distinguish oracle queries, gate counts, and measurement costs where relevant.
+For complexity analysis, use the cost of the underlying operations and the number of executions, not the visual length of the CSN expression. For stochastic repetition, distinguish expected and worst-case costs. For quantum algorithms, distinguish oracle queries, gate counts, and measurement costs where relevant.
 
 ## 10. Unresolved conventions and limitations
 
-The following details require confirmation in the final GRN specification. Until then, use explicit assumptions or ask the user when they affect the result:
+The following details require confirmation in the final CSN specification. Until then, use explicit assumptions or ask the user when they affect the result:
 
 - Default execution count for unannotated repeat marks. Do not silently assume two executions merely because musical notation commonly uses that convention.
 - Whether fixed counts and indexed bounds are evaluated once at block entry when they depend on mutable state.
@@ -374,20 +374,20 @@ The following details require confirmation in the final GRN specification. Until
 - Generalized index steps, descending ranges, early exit, continue, exceptions, and explicit return syntax.
 - Formal typing, grammar, and rules for expression-valued selections beyond the examples above.
 
-GRN is a notation, not an executable programming language. Do not invent commands for unsupported constructs. Use explicitly defined conventional operations or explain that a proposed extension is needed. Do not claim proven superiority in readability or compactness, or universal AI compatibility.
+CSN is a notation, not an executable programming language. Do not invent commands for unsupported constructs. Use explicitly defined conventional operations or explain that a proposed extension is needed. Do not claim proven superiority in readability or compactness, or universal AI compatibility.
 
 ## 11. Suggested output format
 
-Unless the user requests otherwise, provide the GRN expression as a copyable LaTeX code block, followed by a concise explanation and, when useful, equivalent pseudocode. Include `\usepackage{grn}` when supplying a standalone LaTeX document. Clearly identify any assumptions or proposed extensions.
+Unless the user requests otherwise, provide the CSN expression as a copyable LaTeX code block, followed by a concise explanation and, when useful, equivalent pseudocode. Include `\usepackage{csn}` when supplying a standalone LaTeX document. Clearly identify any assumptions or proposed extensions.
 
 Example user prompts:
 
-- Using this specification, express binary search in GRN.
-- Translate this Python function into GRN and provide LaTeX source.
-- Explain this GRN expression and verify its control flow.
-- Express quantum teleportation using GRN.
-- Compare a recursive GRN definition with its iterative equivalent.
+- Using this specification, express binary search in CSN.
+- Translate this Python function into CSN and provide LaTeX source.
+- Explain this CSN expression and verify its control flow.
+- Express quantum teleportation using CSN.
+- Compare a recursive CSN definition with its iterative equivalent.
 
 ## 12. Project status
 
-This reference is a draft accompanying the GRN research project. The finalized research manuscript and authoritative specification should take precedence if they differ from this document. AI-generated GRN expressions should be checked for semantic correctness by their authors.
+This reference is a draft accompanying the CSN research project. The finalized research manuscript and authoritative specification should take precedence if they differ from this document. AI-generated CSN expressions should be checked for semantic correctness by their authors.
